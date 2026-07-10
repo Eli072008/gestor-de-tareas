@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f1e8df;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.registro{
+
+    background:white;
+    width:420px;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+
+}
+
+.registro h2{
+
+    text-align:center;
+    margin-bottom:25px;
+    color:#5c4636;
+
+}
+
+.registro input{
+
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:1px solid #ccc;
+    border-radius:10px;
+
+}
+
+.registro button{
+
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#6d5f54;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+
+}
+
+.registro button:hover{
+
+    background:#5c4636;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="registro">
+
+<h2>Crear Cuenta</h2>
+
+<input id="nombre" type="text" placeholder="Nombre completo">
+
+<input id="correo" type="email" placeholder="Correo">
+
+<input id="usuario" type="text" placeholder="Usuario">
+
+<input id="clave" type="password" placeholder="Contraseña">
+
+<input id="foto" type="file" accept="image/*">
+
+<button onclick="registrar()">
+Registrarse
+</button>
+
+</div>
+
+<script>
+
+function registrar(){
+
+    let archivo = document.getElementById("foto").files[0];
+
+    if(archivo){
+
+        let lector = new FileReader();
+
+        lector.onload = function(e){
+
+            let usuario={
+
+                nombre:document.getElementById("nombre").value,
+                correo:document.getElementById("correo").value,
+                usuario:document.getElementById("usuario").value,
+                clave:document.getElementById("clave").value,
+                cargo:"Usuario",
+                foto:e.target.result
+
+            };
+
+            localStorage.setItem(
+                "usuarioRegistrado",
+                JSON.stringify(usuario)
+            );
+
+            alert("Usuario registrado correctamente");
+
+            window.location.href="login.html";
+
+        };
+
+        lector.readAsDataURL(archivo);
+
+    }else{
+
+        let usuario={
+
+            nombre:document.getElementById("nombre").value,
+            correo:document.getElementById("correo").value,
+            usuario:document.getElementById("usuario").value,
+            clave:document.getElementById("clave").value,
+            cargo:"Usuario",
+            foto:""
+
+        };
+
+        localStorage.setItem(
+            "usuarioRegistrado",
+            JSON.stringify(usuario)
+        );
+
+        alert("Usuario registrado correctamente");
+
+        window.location.href="login.html";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

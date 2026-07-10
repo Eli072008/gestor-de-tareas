@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión de Tareas</title>
+
+<script>
+
+if(localStorage.getItem("sesion")!="activa"){
+
+    window.location.href="index.html";
+
+}
+
+</script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f1e8df;
+}
+
+/*=============================
+CONTENEDOR
+==============================*/
+
+.contenido{
+    display:flex;
+    min-height:100vh;
+}
+
+/*=============================
+SIDEBAR
+==============================*/
+
+.sidebar{
+    width:230px;
+    background:#5c4636;
+    padding:25px 18px;
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+    display:flex;
+    justify-content:center;
+    margin-bottom:35px;
+}
+
+.logo img{
+    width:70px;
+    height:70px;
+    object-fit:contain;
+    background:white;
+    padding:0px;
+    border-radius:18px;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    text-decoration:none;
+    color:white;
+    padding:14px;
+    margin-bottom:10px;
+    border-radius:12px;
+    transition:.3s;
+    font-size:17px;
+}
+
+.sidebar a:hover{
+
+    background:#8f7f72;
+
+}
+
+.icono{
+
+    width:24px;
+    height:24px;
+    object-fit:contain;
+
+}
+
+/*=============================
+MAIN
+==============================*/
+
+.main{
+
+    flex:1;
+    padding:25px;
+
+}
+
+/*=============================
+TOP
+==============================*/
+
+.top{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f1e8df;
+    border-radius:10px;
+    padding:5px 35px;
+    margin-bottom:10px;
+    overflow:visible;
+
+}
+
+.titulo h1{
+
+    font-size:42px;
+    color:#473427;
+
+}
+
+.titulo p{
+
+    margin-top:10px;
+    color:#66584d;
+    font-size:21px;
+
+}
+
+.personajes{
+
+    position:relative;
+    width:400px;
+    height:170px;
+
+}
+
+.personajes img{
+    position:absolute;
+    right:0;
+    bottom:-200px;
+    width:720px;
+    height:auto;
+    pointer-events:none;
+}
+
+/*=============================
+BARRA
+==============================*/
+
+.barra{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+
+}
+
+.barra h2{
+
+    color:#473427;
+    font-size:28px;
+
+}
+
+.btn{
+
+    background:#6d5f54;
+    color:white;
+    border:none;
+    padding:12px 24px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+
+}
+
+.btn:hover{
+
+    background:#584a40;
+
+}
+
+/*=============================
+PANEL
+==============================*/
+
+.panel{
+
+    display:grid;
+    grid-template-columns:3fr 1fr;
+    gap:25px;
+
+}
+
+/*=============================
+KANBAN
+==============================*/
+
+.kanban{
+
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+
+}
+
+.columna{
+
+    background:white;
+    border-radius:18px;
+    padding:18px;
+    min-height:550px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.columna h2{
+
+    text-align:center;
+    margin-bottom:18px;
+    color:#5c4636;
+
+}
+
+/*=============================
+TARJETAS
+==============================*/
+
+.tarea{
+
+    background:#f9f7f4;
+    border-left:6px solid #8f7f72;
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:15px;
+
+}
+
+.acciones{
+
+    display:flex;
+    gap:6px;
+    margin-top:10px;
+
+}
+
+.acciones button{
+
+    background:#7b6a61;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:8px 10px;
+    cursor:pointer;
+
+}
+
+.acciones button:hover{
+
+    background:#6d5654;
+
+}
+
+/*=============================
+RESUMEN
+==============================*/
+
+.resumen{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.card{
+
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.card h3{
+
+    color:#5c4636;
+    margin-bottom:10px;
+
+}
+
+.card h2{
+
+    font-size:35px;
+    color:#5c4636;
+
+}
+
+/*=============================
+MODAL
+==============================*/
+.modal{
+
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    justify-content:center;
+    align-items:center;
+
+}
+
+.formulario{
+
+    width:420px;
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    margin:60px auto;
+
+}
+
+.formulario h2{
+
+    color:#5c4636;
+    margin-bottom:15px;
+
+}
+
+.formulario input,
+.formulario textarea,
+.formulario select{
+
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:10px;
+
+}
+
+.formulario button{
+
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:10px;
+
+}
+
+.formulario button:first-of-type{
+
+    background:#8f7f72;
+    color:white;
+
+}
+
+.formulario button:last-of-type{
+
+    background:#ddd;
+
+}
+
+/*=============================
+PERFIL
+==============================*/
+
+.tituloPerfil{
+
+    color:#473427;
+    font-size:38px;
+    margin-bottom:30px;
+
+}
+
+.perfilContainer{
+
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:30px;
+
+}
+
+.perfilCard{
+
+    background:white;
+    border-radius:20px;
+    padding:35px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.fotoPerfil{
+
+    width:130px;
+    height:130px;
+    object-fit:contain;
+    margin-bottom:20px;
+
+}
+
+.perfilCard h2{
+
+    color:#473427;
+    margin-bottom:10px;
+
+}
+
+.perfilCard p{
+
+    color:#8f7f72;
+    margin-bottom:25px;
+
+}
+
+.btnEditar{
+
+    background:#7b6a61;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+
+}
+
+.btnEditar:hover{
+
+    background:#5c4636;
+
+}
+
+.perfilInfo{
+
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+
+}
+
+.info{
+
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.info h3{
+
+    color:#5c4636;
+    margin-bottom:10px;
+    font-size:18px;
+
+}
+
+.info p{
+
+    color:#473427;
+    font-size:24px;
+    font-weight:bold;
+
+}
+
+/*=============================
+CALENDARIO
+==============================*/
+
+.calendarioContainer{
+
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:25px;
+
+}
+
+.calendarioCard{
+
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.calendarioCard h2{
+
+    color:#473427;
+    margin-bottom:20px;
+
+}
+
+.tablaCalendario{
+
+    width:100%;
+    border-collapse:collapse;
+    text-align:center;
+
+}
+
+.tablaCalendario th{
+
+    background:#5c4636;
+    color:white;
+    padding:15px;
+    border-radius:8px;
+
+}
+
+.tablaCalendario td{
+
+    padding:18px;
+    font-size:18px;
+    border-bottom:1px solid #eee;
+
+}
+
+.tablaCalendario td:hover{
+
+    background:#f1e8df;
+    cursor:pointer;
+
+}
+
+.hoy{
+
+    background:#8f7f72;
+    color:white;
+    border-radius:50%;
+
+}
+
+.proximas{
+
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.proximas h2{
+
+    color:#473427;
+    margin-bottom:20px;
+
+}
+
+.proximas p{
+
+    color:#6d5f54;
+    margin-bottom:15px;
+
+}
+
+.diaTarea{
+    background:#c8e6c9;
+    color:#524235;
+    font-weight:bold;
+    border-radius:10px;
+}
+
+/*=============================
+RESPONSIVE
+==============================*/
+
+@media(max-width:900px){
+
+    .contenido{
+
+        flex-direction:column;
+
+    }
+
+    .sidebar{
+    width:100%;
+    min-height:60px;
+    }
+
+    .panel{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .kanban{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .top{
+
+        flex-direction:column;
+        text-align:center;
+
+    }
+
+    .personajes img{
+
+        width:260px;
+        margin-top:20px;
+
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="contenido">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+    <div class="logo">
+        <img src="img/logito.png"
+             alt="Logo del sistema"
+             title="Logo del sistema">
+    </div>
+
+      <a href="#" onclick="mostrarDashboard()">
+        <img src="img/logo del dashboard de menu.png"
+             class="icono"
+             alt="Dashboard"
+             title="Dashboard">
+        Dashboard
+      </a>
+
+      <a href="#" onclick="mostrarCalendario()">
+        <img src="img/logo de calendario del menu.png"
+             class="icono"
+             alt="Calendario"
+             title="Calendario">
+        Calendario
+      </a>
+
+      <a href="#" onclick="mostrarPerfil()">
+        <img src="img/logo de perfil de menu.png"
+             class="icono"
+             alt="Perfil"
+             title="Perfil">
+        Perfil
+      </a>
+
+      <a href="#" onclick="cerrarSesion()">
+        <img src="img/logo de cerrar sesion de menu.png"
+             class="icono"
+             alt="Cerrar sesión"
+             title="Cerrar sesión">
+        Cerrar sesión
+      </a>
+
+    </aside>
+
+    <!-- ================= CONTENIDO ================= -->
+
+    <main class="main">
+
+        <!-- DASHBOARD -->
+
+        <div id="dashboard">
+
+            <!-- CABECERA -->
+
+            <header class="top">
+
+                <div class="titulo">
+
+                    <h1>Gestor de Tareas To-Do</h1>
+
+                    <p>Organiza tu día, alcanza tus metas.</p>
+
+                </div>
+
+                <div class="personajes">
+
+                    <img src="img/personajes.png" alt="Personajes">
+
+                </div>
+
+            </header>
+
+            <!-- BARRA SUPERIOR -->
+
+            <div class="barra">
+
+                <h2>Mis Tareas</h2>
+
+                <button class="btn" onclick="abrirModal()">
+
+                    + Nueva tarea
+
+                </button>
+
+            </div>
+
+            
+
+            <!-- PANEL -->
+
+            <div class="panel">
+
+                <!-- KANBAN -->
+
+                <section class="kanban">
+
+                    <div class="columna">
+
+                        <h2>Todas</h2>
+
+                        <div id="colTodas"></div>
+
+                    </div>
+
+                    <div class="columna">
+
+                        <h2>Pendientes</h2>
+
+                        <div id="colPendientes"></div>
+
+                    </div>
+
+                    <div class="columna">
+
+                        <h2>Completadas</h2>
+
+                        <div id="colCompletadas"></div>
+
+                    </div>
+
+                </section>
+
+                <!-- RESUMEN -->
+
+                <aside class="resumen">
+
+                    <div class="card">
+
+                        <h3>Total</h3>
+
+                        <h2 id="total">0</h2>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>Pendientes</h3>
+
+                        <h2 id="pendientes">0</h2>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>Completadas</h3>
+
+                        <h2 id="completadas">0</h2>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+    
+<!-- ================= PERFIL ================= -->
+
+<div id="perfil" style="display:none;">
+
+    <h1 class="tituloPerfil">Mi Perfil</h1>
+
+    <div class="perfilContainer">
+
+        <!-- Tarjeta izquierda -->
+
+        <div class="perfilCard">
+
+            <img
+            id="fotoUsuario"
+            src="img/logo de perfil de menu.png"
+            class="fotoPerfil">
+
+            <h2 id="nombreUsuario">Elizabeth Milagros</h2>
+
+            <p id="cargoUsuario">Administrador del Sistema</p>
+
+            <button class="btnEditar" onclick="abrirPerfil()">
+              Editar Perfil
+            </button>
+
+        </div>
+
+
+        <!-- Información -->
+
+        <div class="perfilInfo">
+
+            <div class="info">
+
+                <h3>Usuario</h3>
+                <p>Administrador</p>
+
+            </div>
+
+
+            <div class="info">
+
+                <h3>Correo</h3>
+                <p id="correoUsuario">admin@gmail.com</p>
+
+            </div>
+
+
+            <div class="info">
+
+                <h3>Fecha de ingreso</h3>
+                <p>07/07/2026</p>
+
+            </div>
+
+
+            <div class="info">
+
+                <h3>Total de tareas</h3>
+                <p id="perfilTotal">0</p>
+
+            </div>
+
+
+            <div class="info">
+
+                <h3>Pendientes</h3>
+                <p id="perfilPendientes">0</p>
+
+            </div>
+
+
+            <div class="info">
+
+                <h3>Completadas</h3>
+                <p id="perfilCompletadas">0</p>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- ================= CALENDARIO ================= -->
+
+<div id="calendario" style="display:none;">
+
+    <h1 class="tituloPerfil">Calendario</h1>
+
+
+    <div class="calendarioContainer">
+
+
+        <div class="calendarioCard">
+
+
+            <h2>📅 Julio 2026</h2>
+
+
+            <table class="tablaCalendario">
+
+
+                <tr>
+
+                    <th>L</th>
+                    <th>M</th>
+                    <th>M</th>
+                    <th>J</th>
+                    <th>V</th>
+                    <th>S</th>
+                    <th>D</th>
+
+                </tr>
+
+
+                <tr>
+
+                    <td></td>
+                    <td id="dia1">1</td>
+                    <td id="dia2">2</td>
+                    <td id="dia3">3</td>
+                    <td id="dia4">4</td>
+                    <td id="dia5">5</td>
+                    <td id="dia6">6</td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td id="dia7">7</td>
+                    <td id="dia8">8</td>
+                    <td id="dia9">9</td>
+                    <td id="dia10">10</td>
+                    <td id="dia11">11</td>
+                    <td id="dia12">12</td>
+                    <td id="dia13">13</td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td id="dia14">14</td>
+                    <td id="dia15">15</td>
+                    <td id="dia16">16</td>
+                    <td id="dia17">17</td>
+                    <td id="dia18">18</td>
+                    <td id="dia19">19</td>
+                    <td id="dia20">20</td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td id="dia21">21</td>
+                    <td id="dia22">22</td>
+                    <td id="dia23">23</td>
+                    <td id="dia24">24</td>
+                    <td id="dia25">25</td>
+                    <td id="dia26">26</td>
+                    <td id="dia27">27</td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td id="dia28">28</td>
+                    <td id="dia29">29</td>
+                    <td id="dia30">30</td>
+                    <td id="dia31">31</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+
+                </tr>
+
+
+            </table>
+
+
+        </div>
+
+
+
+        <div class="proximas">
+
+
+            <h2>Próximas tareas</h2>
+
+
+            <div id="listaCalendario">
+
+                <p>No hay tareas programadas.</p>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+</main>
+
+</div>
+
+<!-- ================= MODAL ================= -->
+
+<div id="modalTarea" class="modal">
+
+    <div class="formulario">
+
+        <h2>Nueva Tarea</h2>
+
+        <input
+            id="titulo"
+            type="text"
+            placeholder="Título">
+
+        <textarea
+            id="descripcion"
+            placeholder="Descripción"></textarea>
+
+        <select id="prioridad">
+
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baja">Baja</option>
+
+        </select>
+
+        <input
+            type="date"
+            id="fechaLimite">
+
+        <button onclick="guardarTarea()">
+            Guardar
+        </button>
+
+        <button onclick="cerrarModal()">
+            Cancelar
+        </button>
+
+    </div>
+
+</div>
+<div id="modalPerfil" class="modal">
+
+    <div class="formulario">
+
+        <h2>Editar Perfil</h2>
+
+        <input
+        type="text"
+        id="nombrePerfil"
+        placeholder="Nombre">
+
+        <input
+        type="email"
+        id="correoPerfil"
+        placeholder="Correo">
+
+        <input
+        type="text"
+        id="cargoPerfil"
+        placeholder="Cargo">
+
+        <!-- FOTO DEL PERFIL -->
+        <label><strong>Foto de perfil</strong></label>
+
+        <input
+        type="file"
+        id="fotoPerfil"
+        accept="image/*">
+
+        <button onclick="guardarPerfil()">
+            Guardar
+        </button>
+
+        <button onclick="cerrarPerfil()">
+            Cancelar
+        </button>
+
+    </div>
+
+</div>
+<script>
+
+function cerrarSesion(){
+
+    if(confirm("¿Cerrar sesión?")){
+
+        localStorage.removeItem("sesion");
+        window.location.href="index.html";
+
+    }
+
+}
+
+function mostrarPerfil(){
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("calendario").style.display = "none";
+    document.getElementById("perfil").style.display = "block";
+
+    document.getElementById("perfilTotal").textContent =
+    document.getElementById("total").textContent;
+
+    document.getElementById("perfilPendientes").textContent =
+    document.getElementById("pendientes").textContent;
+
+    document.getElementById("perfilCompletadas").textContent =
+    document.getElementById("completadas").textContent;
+
+}
+
+function mostrarCalendario(){
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("perfil").style.display = "none";
+    document.getElementById("calendario").style.display = "block";
+
+    if(typeof cargarCalendario === "function"){
+        cargarCalendario();
+    }
+
+}
+
+function mostrarDashboard(){
+
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("perfil").style.display = "none";
+    document.getElementById("calendario").style.display = "none";
+
+}
+
+</script>
+
+<script src="js/tareas.js"></script>
+
+</body>
+</html>
